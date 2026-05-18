@@ -1,0 +1,119 @@
+---
+import { sanityClient } from 'sanity:client';
+
+// Pobierz wpisy z Sanity przy build time
+let posts: Array<{ title: string; slug: { current: string }; description?: string }> = [];
+
+try {
+  posts = await sanityClient.fetch(
+    `*[_type == "post"] | order(publishedAt desc) { title, slug, description }`
+  );
+} catch (e) {
+  // W trybie demo (brak skonfigurowanego projectId) gracefully fallback
+  console.warn('Sanity fetch failed — placeholder mode:', e);
+}
+---
+
+<!DOCTYPE html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demo CMS dla Maji — Sanity</title>
+    <style>
+      body {
+        font-family: Georgia, 'Times New Roman', serif;
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
+        color: #2c2722;
+        background: #f4efe6;
+        line-height: 1.6;
+      }
+      h1 {
+        font-size: 2rem;
+        font-weight: 400;
+        margin-bottom: 0.5rem;
+      }
+      .subtitle {
+        color: #7a6a5a;
+        margin-bottom: 2rem;
+        font-size: 0.95rem;
+      }
+      .notice {
+        background: #eae2d2;
+        border-left: 3px solid #b17048;
+        padding: 0.75rem 1rem;
+        margin-bottom: 2rem;
+        font-size: 0.9rem;
+      }
+      .posts {
+        list-style: none;
+        padding: 0;
+      }
+      .posts li {
+        margin-bottom: 1.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid #dcd2be;
+      }
+      .posts li:last-child {
+        border-bottom: none;
+      }
+      .posts .title {
+        font-size: 1.2rem;
+        color: #2c2722;
+      }
+      .posts .meta {
+        font-size: 0.85rem;
+        color: #7a6a5a;
+        margin-top: 0.25rem;
+      }
+      .admin-link {
+        display: inline-block;
+        margin-top: 2rem;
+        padding: 0.6rem 1.2rem;
+        background: #b17048;
+        color: #f4efe6;
+        text-decoration: none;
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 0.9rem;
+      }
+      .admin-link:hover {
+        background: #8f5a35;
+      }
+      .empty-note {
+        color: #7a6a5a;
+        font-style: italic;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Demo CMS dla Maji</h1>
+    <p class="subtitle">Wersja z edytorem Sanity Studio — demo do oceny, nie do wdrożenia.</p>
+
+    <div class="notice">
+      <strong>To jest demo.</strong> Nic tu nie jest prawdziwe — to przestrzeń do przetestowania edytora treści.
+      Kliknij "Otwórz panel edytora" poniżej, by zobaczyć jak działa Sanity Studio.
+    </div>
+
+    <h2>Wpisy</h2>
+
+    {posts.length === 0 ? (
+      <p class="empty-note">
+        Brak wpisów. PW dodał przykładowy post przez Sanity Studio — jeśli tu nic nie widzisz,
+        zaloguj się do panelu edytora i dodaj wpis.
+      </p>
+    ) : (
+      <ul class="posts">
+        {posts.map((post) => (
+          <li>
+            <div class="title">{post.title}</div>
+            {post.description && <div class="meta">{post.description}</div>}
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <a class="admin-link" href="/admin/">Otwórz panel edytora (Sanity Studio)</a>
+  </body>
+</html>
